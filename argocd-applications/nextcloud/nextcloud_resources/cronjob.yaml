@@ -25,7 +25,7 @@ spec:
           initContainers:
             - name: pg-dump
               # Must match (or be newer than) the CNPG cluster's postgres major version
-              image: postgres:18.4-alpine
+              image: postgres:18.7-alpine
               securityContext:
                 runAsUser: 70 # postgres user in the alpine image
                 runAsGroup: 70

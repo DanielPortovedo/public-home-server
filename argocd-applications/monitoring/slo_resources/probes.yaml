@@ -1,0 +1,55 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: web-endpoints
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  jobName: blackbox
+  interval: 30s
+  module: http_2xx
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - https://photos.dani-porto.com/api/server/ping
+        - https://jellyfin.dani-porto.com/health
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: nextcloud
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  jobName: blackbox
+  interval: 30s
+  module: http_nextcloud
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - https://nextcloud.dani-porto.com/status.php
+---
+# pihole runs with hostNetwork, so DNS is served on the node IP
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: pihole-dns
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  jobName: blackbox
+  interval: 30s
+  module: dns_pihole
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - <node-ip>:53

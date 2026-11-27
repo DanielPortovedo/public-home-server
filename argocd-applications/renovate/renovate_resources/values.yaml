@@ -36,7 +36,7 @@ renovate:
         ":dependencyDashboard"
       ],
       "timezone": "Europe/Zurich",
-      "prConcurrentLimit": 5,
+      "prConcurrentLimit": 10,
       "prHourlyLimit": 0,
       "ignoreDeps": [
         "https://github.com/DanielPortovedo/home_server"

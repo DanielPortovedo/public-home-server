@@ -9,7 +9,7 @@ resources:
   - ./cert-manager/cert-manager-resources-app.yaml
 
   # home-assistant
-  # - ./home-assistant/home_assistant_app.yaml
+  - ./home-assistant/home_assistant_app.yaml
 
   # immich
   - ./immich/immich_app.yaml
@@ -37,6 +37,9 @@ resources:
   - ./monitoring/kube_prometheus_stack_app.yaml
   - ./monitoring/kube_prometheus_stack_resources_app.yaml
   - ./monitoring/fail2ban_exporter.yaml
+  ## SLOs: blackbox probes, Traefik scraping and alerts (dashboard in monitoring/grafana_dashboards)
+  - ./monitoring/blackbox_exporter_app.yaml
+  - ./monitoring/slo_resources_app.yaml
 
   # nextcloud
   - ./nextcloud/next_cloud_app.yaml

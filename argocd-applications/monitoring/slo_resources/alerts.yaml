@@ -1,0 +1,63 @@
+# Alerts behind the SLO dashboard (monitoring/grafana_dashboards/slo_overview.json).
+# The 30d SLIs and error budgets live in the dashboard; these fire on the symptoms that burn them.
+# kube-prometheus-stack already covers a failed backup Job (KubeJobFailed) and an unreachable exporter (TargetDown).
+# The release label is what Prometheus' ruleSelector matches on.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: slo-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: slo
+      rules:
+        # Covers every blackbox probe: Immich, Nextcloud, Jellyfin and pihole DNS
+        - alert: ServiceDown
+          expr: avg_over_time(probe_success{job="blackbox"}[5m]) < 0.5
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.instance }} is failing its uptime checks"
+            description: "More than half of the blackbox checks in the last 5 minutes failed. Check the pod logs and https://grafana.dani-porto.com."
+
+        # The app answers (probes pass) but real requests fail. Needs some traffic so a single error doesn't fire it
+        - alert: HighErrorRate
+          expr: |
+            (
+              sum by (service) (rate(traefik_service_requests_total{protocol="http",code=~"5.."}[15m]))
+              /
+              sum by (service) (rate(traefik_service_requests_total{protocol="http"}[15m]))
+            ) > 0.05
+            and
+            sum by (service) (increase(traefik_service_requests_total{protocol="http"}[15m])) > 20
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.service }} is returning {{ $value | humanizePercentage }} 5xx errors"
+            description: "Over 5% of the requests through Traefik in the last 15 minutes failed with a 5xx."
+
+        # Backups run nightly at 03:00, so 26h means one run was missed
+        - alert: BackupStale
+          expr: time() - kube_cronjob_status_last_successful_time{cronjob=~"immich-backup|nextcloud-backup"} > 26 * 3600
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The {{ $labels.cronjob }} offsite backup hasn't succeeded in {{ $value | humanizeDuration }}"
+            description: "Check the latest Job in the {{ $labels.namespace }} namespace: kubectl -n {{ $labels.namespace }} get jobs"
+
+    - name: blackbox
+      rules:
+        # cert-manager renews Let's Encrypt certificates 30 days before they expire
+        - alert: TLSCertificateExpiringSoon
+          expr: (probe_ssl_earliest_cert_expiry{job="blackbox"} - time()) / 86400 < 14
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "TLS certificate for {{ $labels.instance }} expires in {{ $value | humanize }} days"
+            description: "cert-manager should have renewed it by now. Check the Certificate and CertificateRequest in the app's namespace."

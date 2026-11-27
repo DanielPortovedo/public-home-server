@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://jellyfin.github.io/jellyfin-helm
     chart: jellyfin
-    targetRevision: 3.2.0
+    targetRevision: 3.7.0
     helm:
       values: |
         ingress:
@@ -31,6 +31,7 @@ spec:
             existingClaim: jellyfin-config-pvc
           media:
             existingClaim: jellyfin-movies-pvc
+            readOnly: false
   destination:
     server: https://kubernetes.default.svc
     namespace: jellyfin

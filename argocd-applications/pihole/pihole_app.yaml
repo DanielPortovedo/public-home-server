@@ -8,13 +8,13 @@ spec:
   source:
     repoURL: https://mojo2600.github.io/pihole-kubernetes/
     chart: pihole
-    targetRevision: 2.38.0
+    targetRevision: 2.39.0
 
     helm:
       values: |
         image:
           # renovate: datasource=docker depName=pihole/pihole versioning=loose
-          tag: "2026.09.0"
+          tag: "2026.11.0"
 
         resources:
           requests:

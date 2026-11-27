@@ -12,9 +12,12 @@ spec:
 
   - repoURL: http://pajikos.github.io/home-assistant-helm-chart/
     chart: home-assistant
-    targetRevision: 0.3.85
+    targetRevision: 0.3.92
     helm:
       values: |
+        controller:
+          type: Deployment
+
         securityContext:
           privileged: true
           capabilities:
@@ -25,7 +28,7 @@ spec:
 
         persistence:
           enabled: true
-
+          existingVolume: home-config-pv
           existingClaim: home-config-pvc
 
         hostNetwork: true
