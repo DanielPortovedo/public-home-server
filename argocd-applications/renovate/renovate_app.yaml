@@ -9,7 +9,7 @@ spec:
     # Chart lives in an OCI registry -> repoURL without the oci:// prefix.
     - repoURL: ghcr.io/renovatebot/charts
       chart: renovate
-      targetRevision: 46.447.1
+      targetRevision: 47.1.0
       helm:
         valueFiles:
           - $values/argocd-applications/renovate/renovate_resources/values.yaml

@@ -12,7 +12,7 @@ spec:
 
   - repoURL: http://pajikos.github.io/home-assistant-helm-chart/
     chart: home-assistant
-    targetRevision: 0.3.92
+    targetRevision: 0.3.93
     helm:
       values: |
         controller:
